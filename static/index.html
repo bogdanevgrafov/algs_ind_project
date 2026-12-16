@@ -305,7 +305,7 @@
       min-width: 210px;
     }
 
-    input {
+    input, select {
       width: 100%;
       background: rgba(8, 15, 30, 0.82);
       border: 1px solid rgba(255, 255, 255, 0.15);
@@ -319,13 +319,107 @@
       box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5);
     }
 
-    input:focus {
+    input:focus, select:focus {
       background: rgba(11, 22, 44, 0.95);
       border-color: var(--neon-cyan);
       box-shadow:
         0 0 0 4px rgba(34, 211, 238, 0.18),
         0 0 20px rgba(34, 211, 238, 0.3);
       transform: translateY(-1px);
+    }
+
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 9999px;
+      background: rgba(14, 25, 48, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-decoration: none;
+      backdrop-filter: blur(14px);
+      transition: all 0.2s ease;
+    }
+
+    .nav-pill:hover {
+      border-color: var(--neon-cyan);
+      color: var(--neon-cyan);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(34, 211, 238, 0.2);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+    }
+
+    .sub-card {
+      background: rgba(8, 15, 30, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 20px;
+    }
+
+    .sub-card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--neon-yellow);
+      margin-bottom: 14px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: #02050f;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.81rem;
+      text-align: left;
+    }
+
+    .data-table th, .data-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      white-space: nowrap;
+    }
+
+    .data-table th {
+      color: var(--neon-cyan);
+      font-weight: 700;
+      background: rgba(14, 25, 48, 0.75);
+      text-transform: uppercase;
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+    }
+
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: rgba(34, 211, 238, 0.05); }
+
+    .badge-ok { color: #34d399; font-weight: 700; }
+    .badge-warn { color: #fbbf24; font-weight: 700; }
+    .badge-alert { color: #fb7185; font-weight: 700; }
+
+    .mini-chart-wrap {
+      margin-top: 18px;
+      height: 280px;
+      position: relative;
     }
 
     input[type="datetime-local"]::-webkit-calendar-picker-indicator {
@@ -564,6 +658,17 @@
     <h1>Taxi Trips Explorer</h1>
     <div class="subtitle">Интеллектуальный анализ поездок такси в жидком стекле</div>
 
+    <nav class="nav-pills" aria-label="Разделы алгоритмов">
+      <a class="nav-pill" href="#sec-hash">🔍 HashMap</a>
+      <a class="nav-pill" href="#sec-segtree">🌳 Segment Tree</a>
+      <a class="nav-pill" href="#sec-bs">🎯 Binary Search</a>
+      <a class="nav-pill" href="#sec-heap">⛰️ Binary Heap</a>
+      <a class="nav-pill" href="#sec-pagerank">🕸️ PageRank</a>
+      <a class="nav-pill" href="#sec-bootstrap">🎲 Bootstrap</a>
+      <a class="nav-pill" href="#sec-minhash">🧬 MinHash + LSH</a>
+      <a class="nav-pill" href="#sec-anomaly">🚨 Isolation Forest</a>
+    </nav>
+
     <section class="grid" id="summary-cards"></section>
 
     <div class="panel chart-wrap">
@@ -571,8 +676,8 @@
       <canvas id="hoursChart"></canvas>
     </div>
 
-    <div class="panel">
-      <h2>Поиск поездки по trip_id</h2>
+    <div class="panel" id="sec-hash">
+      <h2>Поиск поездки по trip_id (MyHashMap)</h2>
       <form id="trip-search-form">
         <label>
           trip_id
@@ -585,8 +690,8 @@
       <div id="index-stats" class="result-box"></div>
     </div>
 
-    <div class="panel">
-      <h2>Статистика за период</h2>
+    <div class="panel" id="sec-segtree">
+      <h2>Статистика за период (Segment Tree)</h2>
       <form id="range-form">
         <label>
           От
@@ -599,6 +704,182 @@
         <button type="submit">Посчитать период</button>
       </form>
       <div id="range-result" class="result-box"></div>
+    </div>
+
+    <div class="panel" id="sec-bs">
+      <h2>Бинарный поиск по ответу (Binary Search on Answer)</h2>
+      <div class="two-col">
+        <div class="sub-card">
+          <h3>Задача 1: Потолок тарифа</h3>
+          <form id="bs-ceiling-form">
+            <label>
+              Потери выручки (%)
+              <input type="number" id="bs-percent" value="1" min="0" max="100" step="any" />
+            </label>
+            <button type="submit">Найти потолок</button>
+          </form>
+          <div id="bs-ceiling-result" class="result-box"></div>
+        </div>
+        <div class="sub-card">
+          <h3>Задача 2: Разбиение на батчи</h3>
+          <form id="bs-batches-form">
+            <label>
+              Число батчей (K)
+              <input type="number" id="bs-k" value="24" min="1" max="500" step="1" />
+            </label>
+            <button type="submit">Найти нагрузку</button>
+          </form>
+          <div id="bs-batches-result" class="result-box"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="sec-heap">
+      <h2>Бинарная куча и пирамидальная сортировка (Heapsort)</h2>
+      <form id="heapsort-form">
+        <label>
+          Поле
+          <select id="heap-field">
+            <option value="fare">Тариф (fare)</option>
+            <option value="trip_total">Итого (trip_total)</option>
+            <option value="tips">Чаевые (tips)</option>
+            <option value="trip_miles">Пробег (trip_miles)</option>
+            <option value="trip_seconds">Длительность (trip_seconds)</option>
+          </select>
+        </label>
+        <label>
+          Порядок
+          <select id="heap-order">
+            <option value="desc">По убыванию (Топ макс.)</option>
+            <option value="asc">По возрастанию (Топ мин.)</option>
+          </select>
+        </label>
+        <label>
+          Размер среза
+          <input type="number" id="heap-limit" value="10000" min="10" max="50000" step="1" />
+        </label>
+        <label>
+          Показать строк
+          <input type="number" id="heap-topk" value="10" min="1" max="50" step="1" />
+        </label>
+        <button type="submit">Отсортировать кучей</button>
+      </form>
+      <div id="heapsort-result" class="result-box"></div>
+    </div>
+
+    <div class="panel" id="sec-pagerank">
+      <h2>Граф районов Чикаго: PageRank</h2>
+      <form id="pagerank-form">
+        <label>
+          Затухание (damping)
+          <input type="number" id="pr-damping" value="0.85" min="0.01" max="0.99" step="any" />
+        </label>
+        <label>
+          Вес рёбер
+          <select id="pr-weight">
+            <option value="trips">Число поездок</option>
+            <option value="revenue">Сумма тарифов ($)</option>
+          </select>
+        </label>
+        <label>
+          Топ районов
+          <input type="number" id="pr-topk" value="15" min="1" max="77" step="1" />
+        </label>
+        <button type="submit">Рассчитать PageRank</button>
+      </form>
+      <div id="pagerank-result" class="result-box"></div>
+    </div>
+
+    <div class="panel" id="sec-bootstrap">
+      <h2>Bootstrap: 95% доверительный интервал</h2>
+      <form id="bootstrap-form">
+        <label>
+          Показатель
+          <select id="boot-target">
+            <option value="taxi_revenue" selected>Выручка по такси (taxi_id, $)</option>
+            <option value="area_revenue">Выручка по району ($)</option>
+            <option value="company_revenue">Выручка по компании ($)</option>
+            <option value="trip_fare">Тариф поездки ($)</option>
+            <option value="trip_miles">Пробег поездки (mi)</option>
+          </select>
+        </label>
+        <label>
+          Статистика
+          <select id="boot-stat">
+            <option value="mean">Среднее (mean)</option>
+            <option value="median">Медиана (median)</option>
+          </select>
+        </label>
+        <label>
+          Повторы (repeats)
+          <input type="number" id="boot-repeats" value="1000" min="50" max="5000" step="1" />
+        </label>
+        <button type="submit">Построить интервал</button>
+      </form>
+      <div id="bootstrap-result" class="result-box"></div>
+    </div>
+
+    <div class="panel" id="sec-minhash">
+      <h2>Поиск похожих объектов: MinHash + LSH</h2>
+      <form id="minhash-form">
+        <label>
+          Профиль
+          <select id="mh-mode">
+            <option value="taxi" selected>Такси (taxi_id[:8]) → районы посадки</option>
+            <option value="company">Таксопарк → районы посадки</option>
+            <option value="area">Район посадки → районы высадки</option>
+          </select>
+        </label>
+        <label>
+          Объект
+          <select id="mh-entity">
+            <option value="">Загрузка...</option>
+          </select>
+        </label>
+        <label>
+          Число хешей
+          <select id="mh-hashes">
+            <option value="64">64</option>
+            <option value="128" selected>128</option>
+            <option value="256">256</option>
+          </select>
+        </label>
+        <label>
+          Ширина полосы
+          <select id="mh-width">
+            <option value="2">2</option>
+            <option value="4" selected>4</option>
+            <option value="8">8</option>
+            <option value="16">16</option>
+          </select>
+        </label>
+        <button type="submit">Найти похожих</button>
+      </form>
+      <div id="minhash-result" class="result-box"></div>
+    </div>
+
+    <div class="panel" id="sec-anomaly">
+      <h2>Поиск аномальных поездок: Isolation Forest + IQR</h2>
+      <form id="anomaly-form">
+        <label>
+          Размер выборки
+          <input type="number" id="anom-sample" value="10000" min="100" max="50000" step="1" />
+        </label>
+        <label>
+          Деревьев (n_estimators)
+          <input type="number" id="anom-trees" value="100" min="10" max="200" step="1" />
+        </label>
+        <label>
+          Подвыборка (max_samples)
+          <input type="number" id="anom-sub" value="256" min="32" max="512" step="1" />
+        </label>
+        <label>
+          Топ аномалий
+          <input type="number" id="anom-topk" value="10" min="1" max="50" step="1" />
+        </label>
+        <button type="submit">Найти аномалии</button>
+      </form>
+      <div id="anomaly-result" class="result-box"></div>
     </div>
   </div>
 
@@ -713,7 +994,14 @@
       const response = await fetch(url);
       if (!response.ok) {
         const text = await response.text();
-        throw new Error(text || 'Ошибка запроса');
+        let message = text || 'Ошибка запроса';
+        try {
+          const parsed = JSON.parse(text);
+          if (parsed && parsed.detail) {
+            message = typeof parsed.detail === 'string' ? parsed.detail : JSON.stringify(parsed.detail);
+          }
+        } catch (_) {}
+        throw new Error(message);
       }
       return await response.json();
     }
@@ -836,6 +1124,15 @@
       }
     });
 
+    function escapeHtml(text) {
+      return String(text ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     document.getElementById('range-form').addEventListener('submit', async (event) => {
       event.preventDefault();
       const fromValue = document.getElementById('from-time').value;
@@ -847,17 +1144,305 @@
       try {
         const result = await fetchJson(`/api/range?from=${encodeURIComponent(fromValue)}&to=${encodeURIComponent(toValue)}`);
         document.getElementById('range-result').innerHTML = `
-          <p><strong>Период:</strong> ${result.from} → ${result.to}</p>
+          <p><strong>Период:</strong> ${escapeHtml(result.from)} → ${escapeHtml(result.to)}</p>
           <p><strong>Время:</strong> дерево ${result.time_ms.tree.toFixed(3)} ms, обычный ${result.time_ms.common.toFixed(3)} ms</p>
-          <p><strong>Дерево:</strong> ${JSON.stringify(result.tree)}</p>
-          <p><strong>Обычный:</strong> ${JSON.stringify(result.common)}</p>
+          <p><strong>Дерево:</strong> ${escapeHtml(JSON.stringify(result.tree))}</p>
+          <p><strong>Обычный:</strong> ${escapeHtml(JSON.stringify(result.common))}</p>
         `;
       } catch (error) {
-        document.getElementById('range-result').innerHTML = `<p>${error.message}</p>`;
+        document.getElementById('range-result').innerHTML = `<p>${escapeHtml(error.message)}</p>`;
+      }
+    });
+
+    document.getElementById('bs-ceiling-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const percent = document.getElementById('bs-percent').value;
+      const box = document.getElementById('bs-ceiling-result');
+      box.innerHTML = '<p>Считаем потолок тарифа...</p>';
+      try {
+        const res = await fetchJson(`/api/bs/ceiling?percent=${encodeURIComponent(percent)}`);
+        box.innerHTML = `
+          <p><strong>Потолок C:</strong> ${res.answer_cents.toLocaleString('ru-RU')} центов (<strong>$${res.answer_dollars.toFixed(2)}</strong>)</p>
+          <p><strong>Итераций бинарного поиска:</strong> ${res.iterations}</p>
+          <p><strong>Проверка границы:</strong> check(answer) = <span class="badge-ok">${res.boundary_check.check_answer}</span>, check(answer - 1) = <span class="badge-warn">${res.boundary_check.check_answer_minus_1}</span></p>
+          <p><strong>Фактические потери:</strong> ${res.actual_loss_percent}% (порог ${res.percent}%)</p>
+        `;
+      } catch (error) {
+        box.innerHTML = `<p>${escapeHtml(error.message)}</p>`;
+      }
+    });
+
+    document.getElementById('bs-batches-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const k = document.getElementById('bs-k').value;
+      const box = document.getElementById('bs-batches-result');
+      box.innerHTML = '<p>Подбираем нагрузку батчей...</p>';
+      try {
+        const res = await fetchJson(`/api/bs/batches?k=${encodeURIComponent(k)}`);
+        box.innerHTML = `
+          <p><strong>Мин. макс. нагрузка (K=${res.k_batches}):</strong> ${res.answer_miles.toLocaleString('ru-RU')} mi (${res.answer_hundredths.toLocaleString('ru-RU')} сотых)</p>
+          <p><strong>Итераций бинарного поиска:</strong> ${res.iterations}</p>
+          <p><strong>Проверка границы:</strong> check(answer) = <span class="badge-ok">${res.boundary_check.check_answer}</span>, check(answer - 1) = <span class="badge-warn">${res.boundary_check.check_answer_minus_1}</span></p>
+          <p><strong>Суммарный пробег:</strong> ${res.total_miles.toLocaleString('ru-RU')} mi</p>
+        `;
+      } catch (error) {
+        box.innerHTML = `<p>${escapeHtml(error.message)}</p>`;
+      }
+    });
+
+    document.getElementById('heapsort-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const field = document.getElementById('heap-field').value;
+      const order = document.getElementById('heap-order').value;
+      const limit = document.getElementById('heap-limit').value;
+      const topk = document.getElementById('heap-topk').value;
+      const box = document.getElementById('heapsort-result');
+      box.innerHTML = '<p>Сортируем бинарной кучей...</p>';
+      try {
+        const res = await fetchJson(`/api/heapsort?field=${encodeURIComponent(field)}&order=${encodeURIComponent(order)}&limit=${encodeURIComponent(limit)}&top_k=${encodeURIComponent(topk)}`);
+        const rowsHtml = res.items.map((item, idx) => `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${escapeHtml(item.trip_id.slice(0, 12))}...</td>
+            <td>${escapeHtml(item.taxi_id || '—')}</td>
+            <td>${escapeHtml(item.company || '—')}</td>
+            <td>${item.fare !== null ? '$' + item.fare.toFixed(2) : '—'}</td>
+            <td>${item.tips !== null ? '$' + item.tips.toFixed(2) : '—'}</td>
+            <td>${item.trip_total !== null ? '$' + item.trip_total.toFixed(2) : '—'}</td>
+            <td>${item.trip_miles !== null ? item.trip_miles.toFixed(2) : '—'}</td>
+            <td>${item.trip_seconds !== null ? item.trip_seconds : '—'}</td>
+          </tr>
+        `).join('');
+        box.innerHTML = `
+          <p><strong>Время (N=${res.limit.toLocaleString('ru-RU')}):</strong> BinaryHeap Heapsort ${res.time_ms.heapsort.toFixed(2)} ms | встроенный sorted() ${res.time_ms.builtin_sorted.toFixed(2)} ms</p>
+          <p><strong>Совпадение с эталоном:</strong> <span class="${res.matches_builtin ? 'badge-ok' : 'badge-alert'}">${res.matches_builtin ? 'Да (100%)' : 'Нет'}</span></p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>#</th><th>trip_id</th><th>taxi_id</th><th>company</th><th>fare</th><th>tips</th><th>total</th><th>miles</th><th>seconds</th></tr></thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        `;
+      } catch (error) {
+        box.innerHTML = `<p>${escapeHtml(error.message)}</p>`;
+      }
+    });
+
+    function renderPagerankChart(topAreas) {
+      const ctx = document.getElementById('pagerankChart');
+      if (!ctx) return;
+      if (window.pagerankChartInstance) {
+        window.pagerankChartInstance.destroy();
+      }
+      window.pagerankChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: topAreas.map(a => `Район ${a.area_id}`),
+          datasets: [{
+            label: 'PageRank',
+            data: topAreas.map(a => a.pagerank),
+            backgroundColor: 'rgba(34, 211, 238, 0.72)',
+            borderColor: '#22d3ee',
+            borderWidth: 1,
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { family: 'JetBrains Mono', size: 11 } } },
+            y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#94a3b8', font: { family: 'JetBrains Mono', size: 11 } } }
+          }
+        }
+      });
+    }
+
+    document.getElementById('pagerank-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const damping = document.getElementById('pr-damping').value;
+      const weight = document.getElementById('pr-weight').value;
+      const topk = document.getElementById('pr-topk').value;
+      const box = document.getElementById('pagerank-result');
+      box.innerHTML = '<p>Вычисляем PageRank по графу районов...</p>';
+      try {
+        const res = await fetchJson(`/api/graph/pagerank?damping=${encodeURIComponent(damping)}&weight=${encodeURIComponent(weight)}&top_k=${encodeURIComponent(topk)}`);
+        const rowsHtml = res.top_areas.map(a => `
+          <tr>
+            <td>#${a.pagerank_rank}</td>
+            <td>Район ${a.area_id}</td>
+            <td>${a.pagerank.toFixed(5)}</td>
+            <td>#${a.in_rank}</td>
+            <td>${a.in_weight.toLocaleString('ru-RU')}</td>
+            <td>${a.out_weight.toLocaleString('ru-RU')}</td>
+          </tr>
+        `).join('');
+        box.innerHTML = `
+          <p><strong>Граф:</strong> ${res.nodes_count} вершин, ${res.edges_count} направленных рёбер | <strong>Итераций:</strong> ${res.iterations} (сошёлся: ${res.converged}) | <strong>Время:</strong> ${res.time_ms.toFixed(2)} ms</p>
+          <div class="mini-chart-wrap"><canvas id="pagerankChart"></canvas></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>PR ранг</th><th>Район</th><th>PageRank</th><th>Ранг по входу</th><th>Входящий вес</th><th>Исходящий вес</th></tr></thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        `;
+        renderPagerankChart(res.top_areas);
+      } catch (error) {
+        box.innerHTML = `<p>${escapeHtml(error.message)}</p>`;
+      }
+    });
+
+    function renderBootstrapChart(histogram) {
+      const ctx = document.getElementById('bootstrapChart');
+      if (!ctx) return;
+      if (window.bootstrapChartInstance) {
+        window.bootstrapChartInstance.destroy();
+      }
+      window.bootstrapChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: histogram.labels,
+          datasets: [{
+            label: 'Бутстреп-оценки',
+            data: histogram.values,
+            backgroundColor: 'rgba(251, 191, 36, 0.72)',
+            borderColor: '#fbbf24',
+            borderWidth: 1,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#94a3b8', maxRotation: 45, font: { family: 'JetBrains Mono', size: 10 } } },
+            y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#94a3b8', font: { family: 'JetBrains Mono', size: 11 } } }
+          }
+        }
+      });
+    }
+
+    document.getElementById('bootstrap-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const target = document.getElementById('boot-target').value;
+      const statistic = document.getElementById('boot-stat').value;
+      const repeats = document.getElementById('boot-repeats').value;
+      const box = document.getElementById('bootstrap-result');
+      box.innerHTML = '<p>Генерируем бутстреп-выборки...</p>';
+      try {
+        const res = await fetchJson(`/api/bootstrap?target=${encodeURIComponent(target)}&statistic=${encodeURIComponent(statistic)}&repeats=${encodeURIComponent(repeats)}`);
+        box.innerHTML = `
+          <p><strong>Показатель:</strong> ${escapeHtml(res.unit_label)} (${escapeHtml(res.statistic)}, единиц: ${res.units_count.toLocaleString('ru-RU')})</p>
+          <p><strong>Оценка:</strong> ${res.observed.toLocaleString('ru-RU')} | <strong>95% интервал:</strong> [${res.ci_low.toLocaleString('ru-RU')}; ${res.ci_high.toLocaleString('ru-RU')}] (ширина ${res.ci_width.toLocaleString('ru-RU')})</p>
+          <p><strong>Время (${res.repeats} повторов):</strong> ${res.time_ms.toFixed(2)} ms</p>
+          <div class="mini-chart-wrap"><canvas id="bootstrapChart"></canvas></div>
+        `;
+        renderBootstrapChart(res.histogram);
+      } catch (error) {
+        box.innerHTML = `<p>${escapeHtml(error.message)}</p>`;
+      }
+    });
+
+    function formatMinhashEntity(mode, ent) {
+      if (mode === 'area') return 'Район ' + ent;
+      if (mode === 'taxi') return 'Такси ' + ent;
+      return ent;
+    }
+
+    async function loadMinhashEntities(mode) {
+      const select = document.getElementById('mh-entity');
+      select.innerHTML = '<option value="">Загрузка...</option>';
+      try {
+        const res = await fetchJson(`/api/minhash/entities?mode=${encodeURIComponent(mode)}`);
+        select.innerHTML = res.entities.map(ent => `<option value="${escapeHtml(ent)}">${escapeHtml(formatMinhashEntity(mode, ent))}</option>`).join('');
+      } catch (error) {
+        select.innerHTML = '<option value="">Ошибка загрузки</option>';
+      }
+    }
+
+    document.getElementById('mh-mode').addEventListener('change', (event) => {
+      loadMinhashEntities(event.target.value);
+    });
+
+    document.getElementById('minhash-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const mode = document.getElementById('mh-mode').value;
+      const entity = document.getElementById('mh-entity').value;
+      const numHashes = document.getElementById('mh-hashes').value;
+      const bandWidth = document.getElementById('mh-width').value;
+      const box = document.getElementById('minhash-result');
+      box.innerHTML = '<p>Ищем кандидатов через MinHash + LSH...</p>';
+      try {
+        const res = await fetchJson(`/api/minhash/similar?mode=${encodeURIComponent(mode)}&entity=${encodeURIComponent(entity)}&num_hashes=${encodeURIComponent(numHashes)}&band_width=${encodeURIComponent(bandWidth)}`);
+        const rowsHtml = res.candidates.length
+          ? res.candidates.map(c => `
+              <tr>
+                <td>${escapeHtml(formatMinhashEntity(mode, c.entity))}</td>
+                <td>${c.exact_jaccard.toFixed(4)}</td>
+                <td>${c.minhash_estimate.toFixed(4)}</td>
+                <td>${c.abs_error.toFixed(4)}</td>
+                <td>${c.shared_items_count} / ${c.profile_size}</td>
+              </tr>
+            `).join('')
+          : '<tr><td colspan="5">Кандидаты по выбранной ширине полосы не найдены (попробуйте уменьшить ширину полосы)</td></tr>';
+        const recallText = res.recall === null ? 'нет истинных пар ≥ 0.5' : (res.recall * 100).toFixed(1) + '%';
+        box.innerHTML = `
+          <p><strong>Объект:</strong> ${escapeHtml(res.entity)} (элементов в профиле: ${res.entity_profile_size}) | <strong>Полос:</strong> ${res.num_bands} × ${res.band_width}</p>
+          <p><strong>Кандидатов LSH:</strong> ${res.candidates_count} | <strong>Истинных совпадений (J ≥ ${res.threshold}):</strong> ${res.true_matches_count} | <strong>Recall:</strong> ${recallText}</p>
+          <p><strong>Время:</strong> LSH ${res.time_ms.lsh.toFixed(3)} ms | полный Жаккар ${res.time_ms.exact.toFixed(3)} ms</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Кандидат</th><th>Точный Жаккар</th><th>MinHash оценка</th><th>Ошибка</th><th>Общих / Всего</th></tr></thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        `;
+      } catch (error) {
+        box.innerHTML = `<p>${escapeHtml(error.message)}</p>`;
+      }
+    });
+
+    document.getElementById('anomaly-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const sampleSize = document.getElementById('anom-sample').value;
+      const trees = document.getElementById('anom-trees').value;
+      const sub = document.getElementById('anom-sub').value;
+      const topk = document.getElementById('anom-topk').value;
+      const box = document.getElementById('anomaly-result');
+      box.innerHTML = '<p>Обучаем Isolation Forest и оцениваем аномалии...</p>';
+      try {
+        const res = await fetchJson(`/api/anomalies?sample_size=${encodeURIComponent(sampleSize)}&n_estimators=${encodeURIComponent(trees)}&max_samples=${encodeURIComponent(sub)}&top_k=${encodeURIComponent(topk)}`);
+        const rowsHtml = res.anomalies.map(a => `
+          <tr>
+            <td>#${a.rank}</td>
+            <td>${escapeHtml(a.trip_id.slice(0, 12))}...</td>
+            <td>$${a.fare.toFixed(2)}</td>
+            <td>${a.trip_miles.toFixed(2)} mi</td>
+            <td>${a.trip_seconds} s</td>
+            <td><strong>${a.anomaly_score.toFixed(4)}</strong></td>
+            <td><span class="${a.iqr_flag ? 'badge-warn' : 'badge-alert'}">${a.iqr_flag ? 'Да' : 'Нет (комбо)'}</span></td>
+          </tr>
+        `).join('');
+        box.innerHTML = `
+          <p><strong>Выборка:</strong> ${res.sample_size.toLocaleString('ru-RU')} поездок | <strong>Отмечено IQR:</strong> ${res.iqr_flagged_count.toLocaleString('ru-RU')} | <strong>Время:</strong> fit ${res.time_ms.fit.toFixed(1)} ms, score ${res.time_ms.score.toFixed(1)} ms</p>
+          <p><strong>Медианы выборки:</strong> тариф $${res.medians.fare.toFixed(2)}, пробег ${res.medians.trip_miles} mi, длительность ${res.medians.trip_seconds} с</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Ранг</th><th>trip_id</th><th>fare</th><th>miles</th><th>seconds</th><th>Anomaly Score</th><th>IQR</th></tr></thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        `;
+      } catch (error) {
+        box.innerHTML = `<p>${escapeHtml(error.message)}</p>`;
       }
     });
 
     loadSummary();
+    loadMinhashEntities('taxi');
   </script>
 </body>
 </html>

@@ -111,6 +111,183 @@ def get_range_stats(from_value: str = Query(..., alias="from"), to: str = Query(
     }
 
 
+@app.get("/api/bs/ceiling")
+def get_bs_ceiling(percent: float = Query(1.0)):
+    """Метод для расчёта минимального потолка тарифа через Binary Search on Answer.
+
+    Args:
+        percent: float. Допустимые потери выручки в процентах.
+
+    Returns:
+        dict: Ответ, число итераций и проверка границ.
+    """
+    try:
+        return store.get_bs_ceiling(percent=percent)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/bs/batches")
+def get_bs_batches(k: int = Query(24)):
+    """Метод для расчёта минимальной нагрузки при разбиении поездок на k батчей.
+
+    Args:
+        k: int. Количество подряд идущих батчей.
+
+    Returns:
+        dict: Максимальная нагрузка батча, число итераций и проверка границ.
+    """
+    try:
+        return store.get_bs_batches(k=k)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/heapsort")
+def get_heapsort(
+    field: str = Query("fare"),
+    order: str = Query("desc"),
+    limit: int = Query(10000),
+    top_k: int = Query(10),
+):
+    """Метод для сортировки выборки поездок бинарной кучей (Heapsort).
+
+    Args:
+        field: str. Поле сортировки ('fare', 'trip_miles', 'trip_seconds', 'tips' или 'trip_total').
+        order: str. Порядок сортировки ('asc' или 'desc').
+        limit: int. Число поездок в выборке.
+        top_k: int. Количество верхних записей в ответе.
+
+    Returns:
+        dict: Время работы Heapsort и встроенной сортировки, а также топ-K записей.
+    """
+    try:
+        return store.get_heapsort(field=field, order=order, limit=limit, top_k=top_k)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/graph/pagerank")
+def get_pagerank(
+    damping: float = Query(0.85),
+    weight: str = Query("trips"),
+    top_k: int = Query(15),
+):
+    """Метод для расчёта PageRank по направленному графу районов Чикаго.
+
+    Args:
+        damping: float. Коэффициент затухания PageRank.
+        weight: str. Вес рёбер ('trips' или 'revenue').
+        top_k: int. Количество верхних районов в рейтинге.
+
+    Returns:
+        dict: Характеристики графа, время расчёта и рейтинг районов.
+    """
+    try:
+        return store.get_pagerank(damping=damping, weight=weight, top_k=top_k)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/bootstrap")
+def get_bootstrap(
+    target: str = Query("taxi_revenue"),
+    statistic: str = Query("mean"),
+    repeats: int = Query(1000),
+):
+    """Метод для построения 95% доверительного интервала методом Bootstrap.
+
+    Args:
+        target: str. Показатель анализа ('taxi_revenue', 'area_revenue', 'company_revenue', 'trip_fare', 'trip_miles').
+        statistic: str. Оцениваемая статистика ('mean' или 'median').
+        repeats: int. Число бутстреп-выборок.
+
+    Returns:
+        dict: Наблюдаемое значение, границы 95% интервала и данные гистограммы.
+    """
+    try:
+        return store.get_bootstrap(target=target, statistic=statistic, repeats=repeats)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/minhash/entities")
+def get_minhash_entities(mode: str = Query("taxi")):
+    """Метод для получения списка объектов для анализа похожести через MinHash + LSH.
+
+    Args:
+        mode: str. Режим профилей ('taxi', 'company' или 'area').
+
+    Returns:
+        dict: Список доступных такси, компаний или районов.
+    """
+    try:
+        return store.get_minhash_entities(mode=mode)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/minhash/similar")
+def get_minhash_similar(
+    mode: str = Query("taxi"),
+    entity: str | None = Query(None),
+    num_hashes: int = Query(128),
+    band_width: int = Query(4),
+    top_k: int = Query(15),
+):
+    """Метод для поиска похожих такси, компаний или районов через ручной MinHash + LSH.
+
+    Args:
+        mode: str. Режим профилей ('taxi', 'company' или 'area').
+        entity: str | None. Выбранный объект для сравнения.
+        num_hashes: int. Число хеш-функций в подписи.
+        band_width: int. Ширина полосы LSH.
+        top_k: int. Максимальное число кандидатов в ответе.
+
+    Returns:
+        dict: Оценки MinHash, точный Жаккар, recall и время поиска.
+    """
+    try:
+        return store.get_minhash_similar(
+            mode=mode,
+            entity=entity,
+            num_hashes=num_hashes,
+            band_width=band_width,
+            top_k=top_k,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/anomalies")
+def get_anomalies(
+    sample_size: int = Query(10000),
+    n_estimators: int = Query(100),
+    max_samples: int = Query(256),
+    top_k: int = Query(10),
+):
+    """Метод для поиска аномальных поездок алгоритмом Isolation Forest и сравнения с IQR.
+
+    Args:
+        sample_size: int. Размер анализируемой выборки поездок.
+        n_estimators: int. Число деревьев в ансамбле.
+        max_samples: int. Размер подвыборки на каждое дерево.
+        top_k: int. Количество верхних аномалий в ответе.
+
+    Returns:
+        dict: Медианы выборки, статистика IQR, время работы и список аномальных поездок.
+    """
+    try:
+        return store.get_anomalies(
+            sample_size=sample_size,
+            n_estimators=n_estimators,
+            max_samples=max_samples,
+            top_k=top_k,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
 @app.get("/health")
 def health():
     """Метод для проверки статуса сервера.
