@@ -19,15 +19,9 @@ uvicorn app.main:app --reload
 
 После старта открыть в браузере: `http://127.0.0.1:8000`
 
-### Запуск тестов
-
-```bash
-pytest -v
-```
-
 ## Реализованные алгоритмы и модули
 
-- `app/hashmap.py` — `MyHashMap` (separate chaining, `MAX_LOAD_FACTOR = 0.75`, `resize` и `rehash`, статистика бакетов) для индекса `trip_id -> row_id`.
+- `app/hashmap.py` — `MyHashMap`.
 - `app/segtree.py` — `SegmentTree` с агрегатами `(count, sum_fare, max_fare)` по 15-минутным слотам времени.
 - `app/binsearch.py` — **Binary Search on Answer**:
   1. Поиск минимального потолка тарифа $C$ в центах при ограничении потерь выручки $\le P\%$.
@@ -38,18 +32,3 @@ pytest -v
 - `app/minhash_lsh.py` — ручной **MinHash + LSH** (линейные хеши $(a x + b) \bmod p$, полосы LSH, поиск похожих `taxi_id[:8]`, компаний или районов и сравнение с точным коэффициентом Жаккара).
 - `app/anomaly.py` — ручной **Isolation Forest** и одномерный фильтр выбросов **IQR** по признакам `trip_miles`, `trip_seconds`, `fare`.
 
-## API эндпоинты
-
-- `GET /api/summary` — сводные карточки и распределение поездок по часам
-- `GET /api/trip/{trip_id}` — поиск поездки через `MyHashMap` и линейный поиск
-- `GET /api/index-stats` — статистика хеш-таблицы
-- `GET /api/range?from=...&to=...` — агрегаты за период через `SegmentTree` и наивный проход
-- `GET /api/bs/ceiling?percent=1` — потолок тарифа (Binary Search on Answer)
-- `GET /api/bs/batches?k=24` — оптимальное разбиение на батчи (Binary Search on Answer)
-- `GET /api/heapsort?field=fare&order=desc&limit=10000&top_k=10` — сортировка кучей по `fare`, `trip_total`, `tips`, `trip_miles`, `trip_seconds` и сравнение с `sorted()`
-- `GET /api/graph/pagerank?damping=0.85&weight=trips&top_k=15` — рейтинг районов по PageRank
-- `GET /api/bootstrap?target=taxi_revenue&statistic=mean&repeats=1000` — 95% доверительный интервал (по умолчанию выручка по `taxi_id`)
-- `GET /api/minhash/entities?mode=taxi` — список доступных профилей (`taxi`, `company` или `area`)
-- `GET /api/minhash/similar?mode=taxi&entity=...&num_hashes=128&band_width=4` — похожие объекты через MinHash + LSH
-- `GET /api/anomalies?sample_size=10000&n_estimators=100&max_samples=256&top_k=10` — топ аномальных поездок
-- `GET /health` — проверка состояния сервиса
