@@ -60,7 +60,7 @@ class TripStore:
             Path: Путь к CSV-файлу с нужными колонками.
         """
         preferred_names = [
-            "test_dataset",
+            "test_dataset.csv",
         ]
         for name in preferred_names:
             path = self.data_dir / name
